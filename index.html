@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RP Life Simulator</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #0f172a;
+      color: white;
+      text-align: center;
+      min-height: 100vh;
+    }
+
+    header {
+      background: #1e293b;
+      padding: 24px 16px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 2.2rem;
+    }
+
+    p.lead {
+      margin: 8px 0 0;
+      color: #cbd5e1;
+    }
+
+    .container {
+      padding: 20px;
+      max-width: 700px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: #1e293b;
+      margin: 16px auto;
+      padding: 20px;
+      border-radius: 16px;
+      max-width: 560px;
+      box-shadow: 0 10px 35px rgba(15, 23, 42, 0.35);
+    }
+
+    .card h2 {
+      margin-top: 0;
+    }
+
+    .stats p {
+      margin: 10px 0;
+      font-size: 1.05rem;
+    }
+
+    .button-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    button {
+      padding: 12px 16px;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      background: #14532d;
+      color: white;
+      font-size: 1rem;
+      min-width: 140px;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      background: #166534;
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    .small-note {
+      margin: 10px 0 0;
+      color: #94a3b8;
+      font-size: 0.95rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🎮 RP Life Simulator</h1>
+    <p class="lead">A browser-based RP Life Simulator with jobs, bills, and random events.</p>
+  </header>
+
+  <div class="container">
+    <div class="card stats">
+      <h2>📊 Player Stats</h2>
+      <p>💰 Money: $<span id="money">100</span></p>
+      <p>📍 Job: <span id="job">Unemployed</span></p>
+      <p id="status">Choose a job to start your life.</p>
+    </div>
+
+    <div class="card">
+      <h2>💼 Jobs</h2>
+      <div class="button-grid">
+        <button onclick="setJob('Police Officer 🚓')">Police Officer</button>
+        <button onclick="setJob('Medic 🚑')">Medic</button>
+        <button onclick="setJob('Worker 💼')">Worker</button>
+      </div>
+      <p class="small-note">Each job earns a different amount per shift.</p>
+    </div>
+
+    <div class="card">
+      <h2>🎮 Actions</h2>
+      <div class="button-grid">
+        <button onclick="work()">Work Shift 💵</button>
+        <button onclick="payBills()">Pay Bills 🧾 (-$40)</button>
+        <button onclick="eventRP()">Random Event 🎲</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let money = 100;
+    let job = 'Unemployed';
+
+    const wages = {
+      'Police Officer 🚓': 55,
+      'Medic 🚑': 60,
+      'Worker 💼': 45,
+    };
+
+    const events = [
+      {
+        text: 'You helped a neighbor and received a $25 tip!',
+        amount: 25,
+      },
+      {
+        text: 'A vending machine ate your money. You lost $15.',
+        amount: -15,
+      },
+      {
+        text: 'You found cash in the street. Nice!',
+        amount: 35,
+      },
+      {
+        text: 'A minor traffic ticket set you back $30.',
+        amount: -30,
+      },
+      {
+        text: 'Your bank paid interest. You earned $20.',
+        amount: 20,
+      },
+      {
+        text: 'You were generous and donated $20 to charity.',
+        amount: -20,
+      },
+      {
+        text: 'A friend paid you back. You got $40.',
+        amount: 40,
+      },
+    ];
+
+    function update(statusText) {
+      document.getElementById('money').innerText = money;
+      document.getElementById('job').innerText = job;
+      document.getElementById('status').innerText = statusText;
+    }
+
+    function setJob(newJob) {
+      job = newJob;
+      update(`You are now a ${newJob}.`);
+    }
+
+    function work() {
+      if (job === 'Unemployed') {
+        update('You need a job first! Choose one of the available careers.');
+        return;
+      }
+      const earned = wages[job] || 50;
+      money += earned;
+      update(`You worked a shift as ${job} and earned $${earned} 💵`);
+    }
+
+    function payBills() {
+      money -= 40;
+      const status = money >= 0 ? 'You paid your bills 🧾' : 'You paid your bills and went into debt 🧾';
+      update(status);
+    }
+
+    function eventRP() {
+      const event = events[Math.floor(Math.random() * events.length)];
+      money += event.amount;
+      const sign = event.amount >= 0 ? '+' : '';
+      update(`${event.text} (${sign}$${event.amount})`);
+    }
+  </script>
+</body>
+</html>
